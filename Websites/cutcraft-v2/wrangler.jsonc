@@ -1,0 +1,31 @@
+{
+  // One Worker serves the built site (dist/) and the API (/api/*), so there is no CORS to configure.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cutcraft",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-16",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cutcraft",
+      // Paste the id printed by: npx wrangler d1 create cutcraft
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Retries failed Telegram/WhatsApp notifications and clears old IP hashes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    // Use the Graph API version shown in your Meta app dashboard.
+    "WHATSAPP_API_VERSION": "v23.0",
+    "WA_TEMPLATE_LANG": "en_US"
+  },
+  "observability": { "enabled": true }
+  // Secrets are NOT stored here. Set them with `npx wrangler secret put NAME` (see SETUP.md).
+}

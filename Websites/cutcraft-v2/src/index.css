@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0b;
+  --color-ink-2: #121214;
+  --color-paper: #f3efe6;
+  --color-mute: #a39f95;
+  --color-lime: #c8ff3e;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", Times, "Liberation Serif", Georgia, serif;
+}
+
+/* Semantic tokens: these follow the theme. ink / paper / mute / lime above are fixed brand colors
+   (used on the always-dark phone mock-ups, posters and the lime buttons). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0a0b;
+    --fg: #f3efe6;
+    --muted: #a39f95;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #c8ff3e;
+    --danger: #fca5a5;
+    --grid: rgba(255, 255, 255, 0.09);
+    --dot: 243, 239, 230;
+    --dot-hot: 200, 255, 62;
+    --dot-alpha: 0.1;
+    --glow: rgba(200, 255, 62, 0.1);
+    --menu: rgba(16, 16, 18, 0.94);
+    /* liquid glass */
+    --glass-a: rgba(255, 255, 255, 0.1);
+    --glass-b: rgba(255, 255, 255, 0.022);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-ring: rgba(0, 0, 0, 0.35);
+    --glass-edge: rgba(255, 255, 255, 0.6);
+    --glass-edge-2: rgba(200, 255, 62, 0.34);
+    --glass-hi: rgba(255, 255, 255, 0.24);
+    --glass-lo: rgba(0, 0, 0, 0.32);
+    --glass-inner: rgba(255, 255, 255, 0.05);
+    --glass-shadow: rgba(0, 0, 0, 0.6);
+    --glass-spec: rgba(255, 255, 255, 0.17);
+    --dense-a: rgba(255, 255, 255, 0.12);
+    --dense-b: rgba(255, 255, 255, 0.04);
+    --blob-1: rgba(200, 255, 62, 0.16);
+    --blob-2: rgba(124, 92, 255, 0.2);
+    --blob-3: rgba(255, 138, 76, 0.13);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f1ea;
+    --fg: #121211;
+    --muted: #5a5750;
+    --line: rgba(20, 22, 10, 0.14);
+    --accent: #476f00;
+    --danger: #b42318;
+    --grid: rgba(20, 22, 10, 0.11);
+    --dot: 24, 26, 14;
+    --dot-hot: 71, 111, 0;
+    --dot-alpha: 0.16;
+    --glow: rgba(120, 190, 0, 0.14);
+    --menu: rgba(250, 249, 244, 0.95);
+    --glass-a: rgba(255, 255, 255, 0.66);
+    --glass-b: rgba(255, 255, 255, 0.24);
+    --glass-border: rgba(255, 255, 255, 0.8);
+    --glass-ring: rgba(30, 40, 0, 0.09);
+    --glass-edge: rgba(255, 255, 255, 1);
+    --glass-edge-2: rgba(71, 111, 0, 0.22);
+    --glass-hi: rgba(255, 255, 255, 1);
+    --glass-lo: rgba(40, 60, 0, 0.1);
+    --glass-inner: rgba(255, 255, 255, 0.55);
+    --glass-shadow: rgba(50, 70, 10, 0.26);
+    --glass-spec: rgba(255, 255, 255, 0.95);
+    --dense-a: rgba(255, 255, 255, 0.9);
+    --dense-b: rgba(255, 255, 255, 0.78);
+    --blob-1: rgba(190, 255, 70, 0.55);
+    --blob-2: rgba(150, 140, 255, 0.4);
+    --blob-3: rgba(255, 176, 120, 0.42);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Brief cross-fade when the visitor switches theme (skipped for reduced motion). */
+  html.theme-switching,
+  html.theme-switching body,
+  html.theme-switching .glass {
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Liquid glass. A translucent gradient fill that lets the background show through, heavy blur with a
+ * saturation boost (so colour behind it glows), a bright rim light on the top edge, a gradient hairline
+ * border, inner glow, and a specular highlight that follows the cursor (--gx / --gy are set by Background).
+ * Plain component-layer CSS so Tailwind utilities (absolute, rounded-*, p-*, border-*) can override it.
+ */
+@layer components {
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, var(--glass-a), var(--glass-b) 58%, var(--glass-a));
+    -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+    backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      inset 0 -1px 0 var(--glass-lo),
+      inset 0 0 28px -10px var(--glass-inner),
+      0 0 0 1px var(--glass-ring),
+      0 24px 56px -24px var(--glass-shadow),
+      0 4px 10px -4px var(--glass-shadow);
+  }
+  /* For panels that sit over busy or dark imagery (the hero chart): same glass, more body so text stays readable. */
+  .glass-dense {
+    --glass-a: var(--dense-a);
+    --glass-b: var(--dense-b);
+  }
+  /* Gradient rim: bright where light hits, tinted at the opposite corner. */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(155deg, var(--glass-edge) 0%, transparent 30%, transparent 70%, var(--glass-edge-2) 100%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  /* Specular sheen under the cursor. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 0%), var(--glass-spec), transparent 65%);
+  }
+  .glass:hover::after {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .glass::after {
+      opacity: 0.55;
+    }
+  }
+  /* Primary lime buttons need a lift on the light theme. */
+  :root[data-theme="light"] :is(a, button).bg-lime {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      0 10px 22px -10px rgba(71, 111, 0, 0.7);
+  }
+  /* Browsers without backdrop-filter get a more opaque pane so text stays readable. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--menu);
+    }
+  }
+}
+
+@utility display {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility sr-only-ish {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pulsing ring on the chart's highlighted point. */
+@keyframes ring-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-pulse 1.8s ease-out infinite;
+}
+
+/* Tier demo: looping caption highlight and layer entrances. */
+@keyframes word-on {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  8%,
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes slide-in-left {
+  0%,
+  8% {
+    transform: translateX(-110%);
+  }
+  22%,
+  70% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(-110%);
+  }
+}
+@keyframes pop-in {
+  0%,
+  35% {
+    transform: scale(0) rotate(8deg);
+    opacity: 0;
+  }
+  45%,
+  75% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: scale(0) rotate(8deg);
+    opacity: 0;
+  }
+}
+@keyframes zoom-punch {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.12);
+  }
+  45% {
+    transform: scale(1.04);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+}
+@keyframes playhead {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes fill-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  40%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-pulse,
+  .demo-anim {
+    animation: none !important;
+  }
+}

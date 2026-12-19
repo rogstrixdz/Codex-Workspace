@@ -1,6 +1,6 @@
 # Websites
 
-No sites have been imported yet.
+- [CutCraft 2.0](cutcraft-v2/) — Video editing portfolio, pricing, and order form. [Backend setup](cutcraft-v2/SETUP.md)
 
 ## Adding a site
 
