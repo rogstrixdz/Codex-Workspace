@@ -78,7 +78,7 @@ export function Order({
     const errs = validateOrder(p);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      const order: [keyof OrderPayload, HTMLElement | null][] = [
+      const order: [keyof OrderErrors, HTMLElement | null][] = [
         ["email", emailRef.current],
         ["whatsapp", waRef.current],
         ["footageUrl", urlRef.current],
